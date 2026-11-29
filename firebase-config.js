@@ -8,4 +8,4 @@ window.YUZANG_FIREBASE_CONFIG = {
   measurementId: "G-GHC3T4K8KC"
 };
 
-window.YUZANG_ADMIN_UIDS=["REPLACE_WITH_ADMIN_UID"];
+window.YUZANG_ADMIN_UIDS=["yuzangskyg@gmail.com"];
