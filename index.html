@@ -786,7 +786,8 @@ body.has-music .top { padding-right: 64px; }
   render();
 
   try {
-    firebase.initializeApp(window.YUZANG_FIREBASE_CONFIG);db = firebase.firestore(); var auth=firebase.auth();
+    firebase.initializeApp(window.YUZANG_FIREBASE_CONFIG);
+db = firebase.firestore(); var auth=firebase.auth();
 assets={upload:function(){alert("ยังไม่ได้เปิดใช้งาน Storage");return Promise.reject();},delete:function(){return Promise.resolve();}};
     
     window.yuzangAdminLogin=function(){var email=prompt("Admin email");if(!email)return;var pass=prompt("Admin password");if(!pass)return;auth.signInWithEmailAndPassword(email,pass).catch(function(e){alert("Login failed: "+e.message);});};
