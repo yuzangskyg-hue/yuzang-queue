@@ -1,0 +1,857 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>เช็คคิวเช่าร้าน Yuzang Shop</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* Layout: black + hot-pink shop board. Character grid -> month calendar with 4 statuses, per-day notes, owner paint mode, optional background photo and music pill. Single dark look by design. */
+:root {
+  --bg: #0b080d;
+  --surface: rgba(24, 16, 27, 0.78);
+  --surface-solid: #181019;
+  --fg: #f8eef3;
+  --muted: #bda8b6;
+  --line: #3d2638;
+  --accent: #ff4fa3;
+  --accent-fg: #1c0010;
+  --accent-soft: rgba(255, 79, 163, 0.16);
+  --none-bg: #221723;
+  --open-bg: rgba(63, 194, 122, 0.13); --open-fg: #a6ecc2;
+  --busy-bg: #4f1a28; --busy-fg: #ffa3b3; --busy-solid: #ff5a73;
+  --wait-bg: #4a3913; --wait-fg: #ffd98a; --wait-solid: #f0b73a;
+  --wash-bg: #113a52; --wash-fg: #94d8ff; --wash-solid: #3db8ff;
+  --free-bg: #153f29; --free-fg: #9be8b9; --free-solid: #3fc27a;
+  --violet: #b58cff; --sky: #7cc8ff;
+  --off-bg: rgba(255, 79, 163, 0.24); --off-fg: #ffa6d2; --off-solid: #ff4fa3;
+  --font-head: "Prompt", "Noto Sans Thai", system-ui, sans-serif;
+  --font-body: "Noto Sans Thai", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 15px/1.6 var(--font-body); }
+.bgimg { position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse at 15% 0%, rgba(255, 79, 163, 0.22), transparent 55%), radial-gradient(ellipse at 100% 100%, rgba(255, 79, 163, 0.10), transparent 50%), var(--bg); background-size: cover; background-position: center; }
+.wrap { max-width: 720px; margin: 0 auto; padding-block: 20px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2 { font-family: var(--font-head); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h1 .shop { color: var(--accent); white-space: nowrap; }
+h2 { font-size: 1.2rem; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.sub { color: var(--muted); margin: 2px 0 0; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 14px; min-height: 40px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+.btn.danger { color: var(--busy-fg); }
+.btn[aria-pressed="true"]:not(.busy):not(.wait):not(.wash):not(.free) { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.char { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; position: relative; backdrop-filter: blur(6px); }
+.char:hover { border-color: var(--accent); }
+.open-btn { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+.open-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+.avatar { width: 100%; aspect-ratio: 1; border-radius: 10px; background: var(--none-bg); display: grid; place-items: center; font: 600 2.4rem var(--font-head); color: var(--accent); overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.char .name { font-weight: 600; overflow-wrap: anywhere; line-height: 1.3; }
+.pill { display: inline-block; font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 999px; }
+.pill.busy { background: var(--busy-bg); color: var(--busy-fg); }
+.pill.wait { background: var(--wait-bg); color: var(--wait-fg); }
+.pill.wash { background: var(--wash-bg); color: var(--wash-fg); }
+.pill.free { background: var(--free-bg); color: var(--free-fg); }
+.pill.none { background: var(--none-bg); color: var(--muted); }
+.pill.open { background: var(--open-bg); color: var(--open-fg); }
+.edit-char { position: absolute; top: 8px; right: 8px; padding: 2px 10px; min-height: 30px; font-size: 13px; }
+.add-card { border-style: dashed; justify-content: center; min-height: 190px; color: var(--muted); font: inherit; cursor: pointer; }
+
+.head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.head .avatar { width: 64px; height: 64px; font-size: 1.6rem; flex: none; }
+.head > div { min-width: 0; }
+.back { margin-bottom: 14px; }
+.cal { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; backdrop-filter: blur(6px); }
+.cal-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.cal-nav h2 { text-align: center; flex: 1; }
+.dow, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.dow div { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 4px; }
+.day { position: relative; border: 1px solid transparent; border-radius: 8px; min-height: 58px; padding: 4px 2px; background: var(--open-bg); color: var(--open-fg); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.day.blank { background: none; cursor: default; }
+.day .n { font-weight: 600; font-size: 14px; }
+.day .t { font-size: 10px; line-height: 1.2; font-weight: 500; }
+.day.busy { background: var(--busy-bg); color: var(--busy-fg); }
+.day.wait { background: var(--wait-bg); color: var(--wait-fg); }
+.day.wash { background: var(--wash-bg); color: var(--wash-fg); }
+.day.free { background: var(--free-bg); color: var(--free-fg); }
+.day.today-cell .n { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.day.picked { outline: 2px solid var(--accent); outline-offset: -2px; }
+.day.join-l { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.day.join-r { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: -4px; }
+.stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+h1 .shop::after { content: " ✦"; font-size: .8em; display: inline-block; animation: tw 2.6s ease-in-out infinite; }
+@keyframes tw { 0%, 100% { opacity: .35; transform: scale(.8) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(20deg); } }
+.daycard summary { cursor: pointer; font-weight: 600; }
+.gl { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 8px; }
+.gl li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.gl .btn { min-height: 34px; padding: 4px 10px; font-size: 13px; text-decoration: none; color: var(--fg); display: inline-flex; align-items: center; }
+.day.has-note::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.editing .day:not(.blank) { cursor: crosshair; touch-action: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.dot.busy { background: var(--busy-solid); } .dot.wait { background: var(--wait-solid); } .dot.wash { background: var(--wash-solid); } .dot.free { background: var(--free-solid); } .dot.none { background: var(--line); }
+.daycard { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 14px; display: grid; gap: 8px; backdrop-filter: blur(6px); }
+.dc-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dc-note { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.daycard label { display: grid; gap: 4px; font-weight: 500; }
+.daycard textarea, .panel input[type="text"] { font: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); min-width: 0; width: 100%; }
+.daycard textarea { min-height: 84px; resize: vertical; }
+.brush { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; padding: 12px; border: 1px dashed var(--accent); border-radius: 12px; }
+.brush p { margin: 0; flex-basis: 100%; font-size: 13px; color: var(--muted); }
+.brush .btn[aria-pressed="true"].busy { background: var(--busy-solid); border-color: var(--busy-solid); color: #220008; }
+.brush .btn[aria-pressed="true"].wait { background: var(--wait-solid); border-color: var(--wait-solid); color: #1b1300; }
+.brush .btn[aria-pressed="true"].wash { background: var(--wash-solid); border-color: var(--wash-solid); color: #00202f; }
+.brush .btn[aria-pressed="true"].free { background: var(--free-solid); border-color: var(--free-solid); color: #04210f; }
+.saved { font-size: 13px; color: var(--muted); }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; display: grid; gap: 12px; backdrop-filter: blur(6px); }
+.panel label { display: grid; gap: 4px; font-weight: 500; }
+.panel input[type="file"] { font: inherit; max-width: 100%; color: var(--muted); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.empty { text-align: center; padding: 40px 16px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; }
+.note { color: var(--muted); font-size: 13px; margin: 0; }
+
+@media (max-width: 420px) { .day { min-height: 54px; } .day .t { font-size: 9px; } .wrap { padding-top: 14px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.pill { text-align: center; }
+.pill.off { background: var(--off-bg); color: var(--off-fg); }
+.day.off { background: var(--off-bg); color: var(--off-fg); }
+.dot.off { background: var(--off-solid); }
+.brush .btn.off { border-color: var(--accent); color: var(--accent); }
+.brush .btn[aria-pressed="true"].off { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+
+.notice { background: linear-gradient(90deg, var(--accent), #d63a8a, #b58cff, #d63a8a, var(--accent)); background-size: 200% 100%; animation: shimmer 10s linear infinite; color: var(--accent-fg); font-weight: 500; text-align: center; padding: 8px max(64px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); white-space: pre-wrap; overflow-wrap: anywhere; }
+.notice[hidden] { display: none; }
+.notice .nt { font-family: var(--font-head); font-weight: 600; margin-right: 6px; }
+.notice .nt::before { content: "✦ "; }
+.dock { position: fixed; z-index: 15; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: var(--surface-solid); border: 1px solid var(--accent); box-shadow: 0 6px 24px rgba(255, 79, 163, 0.25); max-width: calc(100vw - 24px); }
+.dock[hidden] { display: none; }
+.dock button { border: 0; border-radius: 999px; padding: 8px 18px; min-height: 40px; background: transparent; font-weight: 500; white-space: nowrap; }
+.dock button:hover { background: var(--accent-soft); }
+.dock button:first-child { background: var(--accent); color: var(--accent-fg); }
+.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(5, 3, 7, 0.74); padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.modal[hidden] { display: none; }
+.sheet { background: var(--surface-solid); border: 1px solid var(--accent); border-radius: 16px; width: min(560px, 100%); max-height: 100%; overflow: auto; padding: 18px; display: grid; gap: 12px; align-content: start; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet .fl { display: grid; gap: 4px; font-weight: 500; }
+.sheet textarea, .sheet input[type="text"] { font: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); min-width: 0; width: 100%; }
+.sheet textarea { resize: vertical; }
+.sheet input[type="file"] { font: inherit; max-width: 100%; color: var(--muted); }
+.rules-img { width: 100%; border-radius: 10px; display: block; }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.thumb { display: grid; gap: 6px; }
+.thumb img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.cl { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cl li { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; }
+.cl strong { min-width: 84px; }
+.cl .btn { text-decoration: none; color: var(--fg); display: inline-flex; align-items: center; overflow-wrap: anywhere; border-color: var(--accent); }
+.cl .cv { overflow-wrap: anywhere; user-select: text; }
+.crow { display: flex; gap: 8px; flex-wrap: wrap; }
+.crow input { flex: 1 1 140px; }
+
+/* galaxy skin */
+h1 .shop { background: linear-gradient(90deg, #ff7ac0, #c9a0ff 60%, #8fd0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tabs { display: flex; gap: 6px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); width: fit-content; max-width: 100%; margin-bottom: 16px; backdrop-filter: blur(6px); }
+.tab { border: 0; background: transparent; border-radius: 999px; padding: 8px 18px; min-height: 40px; font-weight: 500; }
+.tab[aria-selected="true"] { background: linear-gradient(90deg, var(--accent), #c86bd8); color: var(--accent-fg); box-shadow: 0 0 16px rgba(255, 79, 163, 0.4); }
+.tab .cnt { font-size: 12px; opacity: 0.8; margin-left: 4px; }
+.kinds { border: 1px solid var(--line); border-radius: 8px; display: flex; gap: 16px; flex-wrap: wrap; padding: 8px 12px; margin: 0; }
+.kinds legend { padding: 0 6px; color: var(--muted); font-size: 13px; }
+.kinds label { display: flex; align-items: center; gap: 6px; }
+.char { transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+.char:not(.add-card):hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(255, 79, 163, 0.25); }
+.avatar { box-shadow: 0 0 0 2px rgba(255, 79, 163, 0.45), 0 0 18px rgba(181, 140, 255, 0.25); }
+.cal { position: relative; border-color: rgba(255, 79, 163, 0.4); box-shadow: inset 0 0 40px rgba(181, 140, 255, 0.10), 0 8px 30px rgba(0, 0, 0, 0.35); }
+.cal-nav h2 { background: linear-gradient(90deg, #ff9bd0, #c9a0ff, #9ad6ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cal-nav h2::before { content: "✦ "; display: inline-block; animation: tw 3s ease-in-out infinite; }
+.cal-nav h2::after { content: " ✦"; display: inline-block; animation: tw 3s ease-in-out 1.2s infinite; }
+.cal-nav .btn { width: 42px; padding: 0; border-radius: 50%; }
+.daycard, .panel, .sheet { border-color: rgba(255, 79, 163, 0.35); }
+.day { transition: transform 0.12s; }
+.day:not(.blank):hover { transform: scale(1.06); z-index: 1; }
+.day .ic { position: absolute; top: 4px; left: 5px; line-height: 0; }
+.day.open .ic { opacity: 0.5; }
+.day.open .ic svg { animation: tw2 3.4s ease-in-out infinite; }
+.day.open:nth-child(3n) .ic svg { animation-delay: 1.1s; }
+.day.open:nth-child(4n) .ic svg { animation-delay: 2.1s; }
+.day.busy { background: linear-gradient(160deg, #6d2138, var(--busy-bg)); box-shadow: inset 0 0 14px rgba(255, 90, 115, 0.2); }
+.day.wait { background: linear-gradient(160deg, #5e4814, var(--wait-bg)); box-shadow: inset 0 0 14px rgba(240, 183, 58, 0.18); }
+.day.wash { background: linear-gradient(160deg, #15506f, var(--wash-bg)); box-shadow: inset 0 0 14px rgba(61, 184, 255, 0.2); }
+.day.off { background: linear-gradient(160deg, rgba(255, 79, 163, 0.38), var(--off-bg)); box-shadow: inset 0 0 14px rgba(255, 79, 163, 0.25); }
+.day.busy .ic svg { filter: drop-shadow(0 0 3px rgba(255, 90, 115, 0.8)); }
+.day.today-cell { animation: pulse 2.4s ease-in-out infinite; }
+.legend .lg svg { vertical-align: -1px; margin-right: 5px; }
+.lg.busy svg { color: var(--busy-solid); } .lg.wait svg { color: var(--wait-solid); } .lg.wash svg { color: var(--wash-solid); } .lg.off svg { color: var(--off-solid); } .lg.free svg { color: var(--free-solid); }
+.brush .btn svg { vertical-align: -1px; margin-right: 5px; }
+.player { position: fixed; z-index: 20; top: calc(10px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); }
+.player[hidden] { display: none; }
+body.has-music .top { padding-right: 64px; }
+.disc { position: relative; width: 52px; height: 52px; border-radius: 50%; border: 0; padding: 0; background: none; filter: drop-shadow(0 0 10px rgba(255, 79, 163, 0.5)); }
+.disc .vinyl { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--accent);
+  background: radial-gradient(circle at 50% 50%, var(--accent) 0 7px, #0b080d 7.5px 9px, transparent 9.5px),
+    conic-gradient(from 20deg, rgba(255, 255, 255, 0) 0 18%, rgba(255, 255, 255, 0.24) 24%, rgba(255, 255, 255, 0) 30% 62%, rgba(255, 255, 255, 0.16) 70%, rgba(255, 255, 255, 0) 76%),
+    repeating-radial-gradient(circle at 50% 50%, #120a15 0 2px, #2a1830 2px 3px); }
+.disc .glyph { position: absolute; inset: 0; display: grid; place-items: center; font-size: 8px; line-height: 1; color: var(--accent-fg); padding-left: 1px; }
+.disc.on .vinyl { animation: spin 3.2s linear infinite; }
+.disc.loading .vinyl { animation: spin 1s linear infinite; opacity: 0.6; }
+.disc.err { filter: drop-shadow(0 0 10px #ff5a73); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { to { background-position: 200% 0; } }
+@keyframes tw2 { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 1px var(--accent), 0 0 6px rgba(255, 79, 163, 0.4); } 50% { box-shadow: 0 0 0 1px var(--accent), 0 0 16px rgba(255, 79, 163, 0.85); } }
+</style>
+
+<div class="bgimg" id="bgimg"></div>
+<canvas class="stars" id="stars" aria-hidden="true"></canvas>
+<div class="notice" id="notice" hidden role="status"></div>
+<div class="wrap" id="app"><p class="note">กำลังโหลดคิว…</p></div>
+<nav class="dock" id="dock" aria-label="เมนูร้าน"><button data-m="contact">คอนแทคร้าน</button></nav>
+<div class="modal" id="modal" hidden></div>
+<div class="player" id="player" hidden></div>
+
+<script>
+(function () {
+  var MONTHS = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+  var MS = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+  var DOW = ["อา","จ","อ","พ","พฤ","ศ","ส"];
+  var ST = {
+    busy: { label: "ติดคิว", short: "ติดคิว", cls: "busy" },
+    wait: { label: "ส่งของ คืนของ", short: "ส่ง/คืน", cls: "wait" },
+    wash: { label: "ซักผ้า", short: "ซักผ้า", cls: "wash" },
+    off: { label: "หยุดไม่ส่งของ ไม่รับคิว", short: "หยุด", cls: "off" },
+    free: { label: "คิวว่าง", short: "ว่าง", cls: "free" }
+  };
+  var ORDER = ["busy", "wait", "wash", "off"];
+  var CHUNK = 150000, MAX_MUSIC = 6 * 1024 * 1024;
+  var app = document.getElementById("app"), bgEl = document.getElementById("bgimg"), playerEl = document.getElementById("player");
+  var db = null, assets = null, canEdit = false;
+  var now = new Date();
+  var state = {
+    chars: [], queue: {}, loaded: false, timedOut: false, sel: null, y: now.getFullYear(), m: now.getMonth(),
+    editMode: false, brush: "busy", form: null, saving: false, saveMsg: "", pick: null,
+    bgId: null, music: null, setMsg: "", busy: false,
+    notice: "", rules: { text: "", images: [] }, contact: { links: [] }, modal: null, mEdit: null, mMsg: "", tab: "char"
+  };
+  var dirty = {};
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function stat(days, k) { var v = days[k]; return v && v !== "free" && ST[v] ? v : null; }
+  var ICONS = {
+    busy: '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
+    wait: '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 8h13l-3.5-3.5M19 16H6l3.5 3.5"/></svg>',
+    wash: '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2.5S5 10.2 5 15a7 7 0 0014 0c0-4.800-7-12.500-7-12.500z"/></svg>',
+    off: '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1111.200 3a7 7 0 009.800 9.800z"/></svg>',
+    open: '<svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true"><path fill="currentColor" d="M12 1.500l2.600 7.400 7.900.3-6.200 4.800 2.200 7.600L12 17l-6.500 4.600 2.200-7.600L1.500 9.200l7.900-.3z"/></svg>'
+  };
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function mkey(y, m) { return y + "-" + pad(m + 1); }
+  function docId(cid, y, m) { return cid + "__" + mkey(y, m); }
+  function qdoc(cid, y, m) { return state.queue[docId(cid, y, m)] || { days: {}, notes: {} }; }
+  function charById(id) { return state.chars.filter(function (c) { return c.id === id; })[0]; }
+  function be(y) { return y + 543; }
+  function isCurMonth() { return state.y === now.getFullYear() && state.m === now.getMonth(); }
+  function editing() { return canEdit && state.editMode; }
+  function avatar(c) {
+    if (c.imageId) return '<div class="avatar"><img src="' + esc(c.imageId) + '" alt="" loading="lazy"></div>';
+    return '<div class="avatar" aria-hidden="true">' + esc((c.name || "?").trim().charAt(0)) + "</div>";
+  }
+  function todayStatus(cid) { return stat(qdoc(cid, now.getFullYear(), now.getMonth()).days, pad(now.getDate())); }
+  function pill(s) { return s ? '<span class="pill ' + ST[s].cls + '">' + ST[s].label + "</span>" : '<span class="pill open">ว่าง ลงคิวได้</span>'; }
+  function typing() { var a = document.activeElement; return !!(a && (a.id === "note-in" || a.id === "notice-in")); }
+  function canRender() { return !painting && !state.form && !typing() && !state.busy; }
+
+  /* ---------- render ---------- */
+  function render() {
+    if (state.sel && state.loaded && !charById(state.sel)) state.sel = null;
+    var det = !!(state.sel && charById(state.sel));
+    if (det) state.tab = charById(state.sel).kind;
+    app.innerHTML = det ? detailView() : listView();
+    syncChrome(det);
+  }
+
+  var KIND = { char: "ตัวละคร", prop: "พร๊อบเสริม" };
+  function listView() {
+    var h = '<div class="top"><div><h1>เช็คคิวเช่าร้าน <span class="shop">Yuzang Shop</span></h1><p class="sub">เลือกตัวละครหรือพร๊อบเสริมเพื่อดูปฏิทินคิวของเดือนนี้</p></div>';
+    if (canEdit) h += '<button class="btn" data-act="toggle-edit" aria-pressed="' + state.editMode + '">' + (state.editMode ? "ปิดโหมดจัดการ" : "จัดการร้าน") + "</button>";
+    h += "</div>";
+    if (editing()) h += settingsView();
+    h += '<div class="tabs" role="tablist" aria-label="ประเภท">' + ["char", "prop"].map(function (k) {
+      var n = state.chars.filter(function (c) { return c.kind === k; }).length;
+      return '<button role="tab" class="tab" data-act="tab" data-k="' + k + '" aria-selected="' + (state.tab === k) + '">' + KIND[k] + ' <span class="cnt">' + n + "</span></button>";
+    }).join("") + "</div>";
+    if (state.form) h += formView();
+    var items = state.chars.filter(function (c) { return c.kind === state.tab; });
+    if (!state.loaded) {
+      h += '<p class="note">' + (state.timedOut ? "ยังเชื่อมต่อข้อมูลไม่ได้ ลองรีเฟรชอีกครั้ง" : "กำลังโหลดรายการ…") + "</p>";
+    } else if (!items.length && !editing()) {
+      h += '<div class="empty"><strong>ยังไม่มี' + KIND[state.tab] + 'ให้เลือก</strong><br>' + (canEdit ? "กด “จัดการร้าน” แล้วเพิ่มรายการแรก" : "ร้านยังไม่ได้เพิ่มรายการ กลับมาดูใหม่ภายหลัง") + "</div>";
+    } else {
+      h += '<div class="grid">';
+      items.forEach(function (c) {
+        h += '<div class="char"><button class="open-btn" data-act="open" data-id="' + esc(c.id) + '" aria-label="ดูคิวของ ' + esc(c.name) + '">' +
+          avatar(c) + '<span class="name">' + esc(c.name) + "</span>" + pill(todayStatus(c.id)) + "</button>";
+        if (editing()) h += '<button class="btn edit-char" data-act="edit-char" data-id="' + esc(c.id) + '">แก้ไข</button>';
+        h += "</div>";
+      });
+      if (editing()) h += '<button class="char add-card" data-act="new-char"><span style="font-size:2rem;line-height:1">+</span>เพิ่ม' + KIND[state.tab] + "</button>";
+      h += "</div>";
+      if (items.length) h += '<p class="note" style="margin-top:14px">สถานะใต้ชื่อคือของวันนี้ (' + now.getDate() + " " + MS[now.getMonth()] + ")</p>";
+    }
+    return h;
+  }
+
+  function settingsView() {
+    var h = '<div class="panel"><h2>ตั้งค่าหน้าเว็บ</h2>';
+    if (assets) {
+      h += '<label for="bg-in">ภาพพื้นหลัง<input type="file" id="bg-in" accept="image/png,image/jpeg,image/webp,image/gif"></label>';
+      if (state.bgId) h += '<div class="row"><button class="btn danger" data-act="del-bg">ลบภาพพื้นหลัง</button></div>';
+    } else h += '<p class="note">อัปโหลดภาพพื้นหลังไม่ได้ในมุมมองนี้</p>';
+    h += '<label for="mu-in">เพลงประกอบ (ไฟล์ mp3, m4a, ogg ไม่เกิน 6 MB)<input type="file" id="mu-in" accept="audio/*"></label>';
+    if (state.music) h += '<div class="row"><span class="note">เพลงตอนนี้: ' + esc(state.music.name) + '</span><button class="btn danger" data-act="del-music">ลบเพลง</button></div>';
+    h += '<label for="notice-in">หมายเหตุแถบด้านบนสุด (เว้นว่างเพื่อซ่อนแถบ)<textarea id="notice-in" maxlength="300" rows="2" style="font:inherit;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%">' + esc(state.notice) + '</textarea></label><div class="row"><button class="btn primary" data-act="save-notice">บันทึกหมายเหตุ</button></div>';
+    h += '<p class="note" id="set-msg" role="status">' + esc(state.setMsg) + "</p></div>";
+    return h;
+  }
+
+  function formView() {
+    var f = state.form, ed = !!f.id;
+    var h = '<form class="panel" id="char-form"><h2>' + (ed ? "แก้ไขรายการ" : "เพิ่มรายการ") + "</h2>" +
+      '<fieldset class="kinds"><legend>ประเภท</legend>' + ["char", "prop"].map(function (k) {
+        return '<label><input type="radio" name="f-kind" value="' + k + '"' + (f.kind === k ? " checked" : "") + "> " + KIND[k] + "</label>";
+      }).join("") + "</fieldset>" +
+      '<label for="f-name">ชื่อ<input type="text" id="f-name" maxlength="60" required value="' + esc(f.name) + '"></label>';
+    if (assets) h += '<label for="f-img">รูป' + (ed && f.imageId ? " (เลือกไฟล์ใหม่เพื่อเปลี่ยน)" : "") + '<input type="file" id="f-img" accept="image/png,image/jpeg,image/webp,image/gif"></label>';
+    else h += '<p class="note">อัปโหลดรูปไม่ได้ในมุมมองนี้ จะแสดงตัวอักษรแรกของชื่อแทน</p>';
+    h += '<div class="row"><button class="btn primary" type="submit"' + (state.saving ? " disabled" : "") + ">" + (state.saving ? "กำลังบันทึก…" : "บันทึก") + '</button><button class="btn" type="button" data-act="cancel-form">ยกเลิก</button>';
+    if (ed) h += '<button class="btn danger" type="button" data-act="del-char">ลบรายการนี้</button>';
+    h += "</div>" + (f.err ? '<p class="note" style="color:var(--busy-fg)">' + esc(f.err) + "</p>" : "") + "</form>";
+    return h;
+  }
+  function dimOf() { return new Date(state.y, state.m + 1, 0).getDate(); }
+  function blockOf(days, k) {
+    var s = stat(days, k); if (!s) return null;
+    var d = parseInt(k, 10), a = d, b = d, dim = dimOf();
+    while (a > 1 && stat(days, pad(a - 1)) === s) a--;
+    while (b < dim && stat(days, pad(b + 1)) === s) b++;
+    return { s: s, a: a, b: b };
+  }
+  function blocksOf(q) { var out = [], d = 1, dim = dimOf(); while (d <= dim) { var b = blockOf(q.days, pad(d)); if (b) { out.push(b); d = b.b + 1; } else d++; } return out; }
+  function rangeText(b) { return b.a === b.b ? b.a + " " + MS[state.m] : b.a + "–" + b.b + " " + MS[state.m]; }
+  function ymd(y, m, d) { var t = new Date(y, m, d); return t.getFullYear() + pad(t.getMonth() + 1) + pad(t.getDate()); }
+  function gcalUrl(c, q, b) {
+    var det = [];
+    for (var d = b.a; d <= b.b; d++) { var n = q.notes[pad(d)]; if (n) det.push(d + " " + MS[state.m] + ": " + n); }
+    det.push("Yuzang Shop");
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(c.name + " · " + ST[b.s].label) +
+      "&dates=" + ymd(state.y, state.m, b.a) + "/" + ymd(state.y, state.m, b.b + 1) + "&details=" + encodeURIComponent(det.join("\n"));
+  }
+  function gcalHtml() {
+    var c = charById(state.sel); if (!c) return "";
+    var q = qdoc(c.id, state.y, state.m), bl = blocksOf(q);
+    if (!bl.length) return '<p class="note">เดือนนี้ยังไม่มีคิวที่จะส่งไปปฏิทิน</p>';
+    return '<ul class="gl">' + bl.map(function (b) {
+      return '<li><span class="pill ' + ST[b.s].cls + '">' + ST[b.s].label + "</span> " + esc(rangeText(b)) +
+        ' <a class="btn" href="' + esc(gcalUrl(c, q, b)) + '" target="_blank" rel="noopener">เพิ่มลง Google Calendar</a></li>';
+    }).join("") + "</ul>";
+  }
+  function dayCard() {
+    var k = state.pick;
+    if (!k) return '<p class="note">แตะที่วันที่ในปฏิทินเพื่อดูรายละเอียดของวันนั้น</p>';
+    var q = qdoc(state.sel, state.y, state.m), d = parseInt(k, 10), s = stat(q.days, k), note = q.notes[k] || "";
+    var isT = isCurMonth() && d === now.getDate(), blk = blockOf(q.days, k);
+    var h = '<div class="dc-head"><strong>' + (isT ? "วันนี้ " : "") + d + " " + MONTHS[state.m] + "</strong>" + pill(s) + "</div>";
+    if (blk && blk.b > blk.a) h += '<p class="note">คิวต่อเนื่อง <strong>' + esc(rangeText(blk)) + " (" + (blk.b - blk.a + 1) + " วัน)</strong> นับเป็นคิวเดียวกัน</p>";
+    if (editing()) {
+      h += '<label for="note-in">' + (isT ? "วันนี้ติดอะไรบ้าง" : "ติดอะไรบ้าง") + '<textarea id="note-in" maxlength="400" placeholder="เช่น ลูกค้า A รับของ 14:00 / ซักชุด B">' + esc(note) + '</textarea></label>' +
+        '<div class="row"><button class="btn primary" data-act="save-note">บันทึกรายละเอียด</button></div>';
+    } else {
+      h += note ? '<p class="dc-note">' + esc(note) + "</p>" : '<p class="note">' + (isT ? "วันนี้ยังไม่มีรายละเอียดเพิ่มเติม" : "ไม่มีรายละเอียดของวันนี้") + "</p>";
+    }
+    if (isCurMonth()) {
+      var nf = null;
+      for (var x = now.getDate(); x <= dimOf(); x++) { if (!stat(q.days, pad(x))) { nf = x; break; } }
+      h += '<p class="note">' + (nf ? "วันว่างถัดไปในเดือนนี้: <strong>" + nf + " " + MS[state.m] + "</strong>" : "เดือนนี้ไม่มีวันว่างแล้ว") + "</p>";
+    }
+    return h;
+  }
+  function paintDayCard() {
+    var el = document.getElementById("daycard"); if (el) el.innerHTML = dayCard();
+    var g = document.getElementById("gcal-body"); if (g) g.innerHTML = gcalHtml();
+  }
+  function cellInfo(q, dd) {
+    var k = pad(dd), s = stat(q.days, k), y = state.y, m = state.m, dw = new Date(y, m, dd).getDay(), dim = dimOf(), c = "day", jl = false;
+    if (s) {
+      c += " " + ST[s].cls;
+      if (dw !== 0 && dd > 1 && stat(q.days, pad(dd - 1)) === s) { c += " join-l"; jl = true; }
+      if (dw !== 6 && dd < dim && stat(q.days, pad(dd + 1)) === s) c += " join-r";
+    } else c += " open";
+    if (isCurMonth() && dd === now.getDate()) c += " today-cell";
+    if (q.notes[k]) c += " has-note";
+    if (state.pick === k) c += " picked";
+    return { cls: c, t: s && !jl ? ST[s].short : "", ic: s ? (jl ? "" : s) : "open", aria: dd + " " + MONTHS[m] + " " + (s ? ST[s].label : "ว่าง ลงคิวได้") };
+  }
+  function refreshCells() {
+    var q = qdoc(state.sel, state.y, state.m), els = app.querySelectorAll(".day[data-d]");
+    for (var i = 0; i < els.length; i++) {
+      var info = cellInfo(q, parseInt(els[i].dataset.d, 10));
+      els[i].className = info.cls; els[i].querySelector(".t").textContent = info.t; els[i].querySelector(".ic").innerHTML = info.ic ? ICONS[info.ic] : ""; els[i].setAttribute("aria-label", info.aria);
+    }
+  }
+
+  function detailView() {
+    var c = charById(state.sel), y = state.y, m = state.m, q = qdoc(c.id, y, m);
+    var h = '<button class="btn back" data-act="back">← ' + KIND[c.kind] + 'ทั้งหมด</button>';
+    h += '<div class="head">' + avatar(c) + "<div><h1>" + esc(c.name) + '</h1><p class="sub">ปฏิทินคิวเช่า · Yuzang Shop</p></div></div>';
+    h += '<div class="cal' + (editing() ? " editing" : "") + '"><div class="cal-nav"><button class="btn" data-act="prev" aria-label="เดือนก่อนหน้า">‹</button>' +
+      "<h2>" + MONTHS[m] + " " + be(y) + '</h2><button class="btn" data-act="next" aria-label="เดือนถัดไป">›</button></div>';
+    h += '<div class="dow">' + DOW.map(function (d) { return "<div>" + d + "</div>"; }).join("") + "</div>";
+    var first = new Date(y, m, 1).getDay(), dim = dimOf();
+    h += '<div class="days" id="days">';
+    for (var i = 0; i < first; i++) h += '<div class="day blank"></div>';
+    for (var dd = 1; dd <= dim; dd++) {
+      var info = cellInfo(q, dd);
+      h += '<div class="' + info.cls + '" data-d="' + pad(dd) + '" role="button" tabindex="0" aria-label="' + info.aria + '">' +
+        '<span class="ic">' + (info.ic ? ICONS[info.ic] : "") + '</span><span class="n">' + dd + '</span><span class="t">' + info.t + "</span></div>";
+    }
+    h += "</div>";
+    h += '<div class="legend">' + ORDER.map(function (k2) { return '<span class="lg ' + k2 + '">' + ICONS[k2] + ST[k2].label + "</span>"; }).join("") + '<span class="lg free">' + ICONS.open + "ว่าง (ลงคิวได้)</span></div>" +
+      '<p class="note" style="margin-top:8px">ติดคิวหลายวันติดกันจะเป็นแถบยาวและนับเป็นคิวเดียวกัน</p></div>';
+    h += '<div class="daycard" id="daycard">' + dayCard() + "</div>";
+    h += '<details class="daycard"><summary>ส่งคิวเดือนนี้ไปที่ Google Calendar</summary><div id="gcal-body">' + gcalHtml() + '</div><p class="note">กดแล้วจะเปิด Google Calendar พร้อมกรอกข้อมูลให้ ต้องกดบันทึกเอง ปฏิทินกูเกิลจะไม่อัปเดตตามเองเมื่อคิวในหน้านี้เปลี่ยน</p></details>';
+
+    if (canEdit) {
+      h += '<div style="margin-top:14px"><button class="btn" data-act="toggle-edit" aria-pressed="' + state.editMode + '">' + (state.editMode ? "เสร็จสิ้นการแก้ไข" : "แก้ไขคิวของเดือนนี้") + "</button> " + '<span class="saved" role="status">' + esc(state.saveMsg) + "</span></div>";
+      if (state.editMode) {
+        h += '<div class="brush"><p>วันที่ไม่ได้ระบายสีถือว่าว่างและลงคิวได้ เลือกสถานะแล้วกดหรือลากนิ้วบนวันที่เพื่อระบาย ลากยาวหลายวันจะเป็นคิวเดียวกัน แตะวันเดียวเพื่อเลือกวันและเขียนรายละเอียด</p>';
+        ORDER.forEach(function (k3) { h += '<button class="btn ' + k3 + '" data-act="brush" data-k="' + k3 + '" aria-pressed="' + (state.brush === k3) + '">' + ICONS[k3] + ST[k3].label + "</button>"; });
+        h += '<button class="btn" data-act="brush" data-k="clear" aria-pressed="' + (state.brush === "clear") + '">ว่าง (ลบสถานะ)</button></div>';
+      }
+    }
+    return h;
+  }
+
+  /* ---------- navigation & clicks ---------- */
+  function defaultPick() { return isCurMonth() ? pad(now.getDate()) : null; }
+  function go(id) {
+    var ci = id && charById(id); if (ci) state.tab = ci.kind;
+    state.sel = id; state.form = null; state.y = now.getFullYear(); state.m = now.getMonth(); state.pick = defaultPick();
+    try { location.hash = id || ""; } catch (e) {} render(); window.scrollTo(0, 0);
+  }
+  function shift(n) { var d = new Date(state.y, state.m + n, 1); state.y = d.getFullYear(); state.m = d.getMonth(); state.pick = defaultPick(); render(); }
+  function setPick(k) { state.pick = k; refreshCells(); paintDayCard(); }
+
+  app.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-act]");
+    if (!t) {
+      var cell = e.target.closest(".day[data-d]");
+      if (cell && !editing()) setPick(cell.dataset.d);
+      return;
+    }
+    var a = t.dataset.act;
+    if (a === "open") go(t.dataset.id);
+    else if (a === "back") go(null);
+    else if (a === "prev") shift(-1);
+    else if (a === "next") shift(1);
+    else if (a === "toggle-edit") { state.editMode = !state.editMode; state.form = null; state.saveMsg = ""; state.setMsg = ""; render(); }
+    else if (a === "brush") { state.brush = t.dataset.k; render(); }
+    else if (a === "tab") { state.tab = t.dataset.k; state.form = null; render(); }
+    else if (a === "new-char") { state.form = { id: null, name: "", imageId: null, kind: state.tab }; render(); }
+    else if (a === "edit-char") { var c = charById(t.dataset.id); state.form = { id: c.id, name: c.name, imageId: c.imageId || null, kind: c.kind }; render(); }
+    else if (a === "cancel-form") { state.form = null; render(); }
+    else if (a === "del-char") deleteChar();
+    else if (a === "save-note") saveNote();
+    else if (a === "del-bg") removeBg();
+    else if (a === "del-music") removeMusic();
+    else if (a === "save-notice") saveNotice();
+  });
+  app.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("day") && e.target.dataset.d) { e.preventDefault(); setPick(e.target.dataset.d); }
+  });
+
+  /* ---------- paint days ---------- */
+  var painting = false, touchedDoc = null;
+  function paint(el) {
+    if (!el || !el.dataset || !el.dataset.d) return;
+    var id = docId(state.sel, state.y, state.m), cur = state.queue[id] || { days: {}, notes: {} };
+    var days = Object.assign({}, cur.days || {}), k = el.dataset.d;
+    if (state.brush === "clear") { if (!days[k]) return; delete days[k]; }
+    else { if (days[k] === state.brush) return; days[k] = state.brush; }
+    state.queue[id] = { days: days, notes: cur.notes || {} };
+    dirty[id] = true; touchedDoc = id;
+    refreshCells();
+  }
+  app.addEventListener("pointerdown", function (e) {
+    if (!editing()) return;
+    var el = e.target.closest(".day[data-d]"); if (!el) return;
+    painting = true; e.preventDefault();
+    paint(el); setPick(el.dataset.d);
+  });
+  app.addEventListener("pointermove", function (e) {
+    if (!painting) return;
+    var under = document.elementFromPoint(e.clientX, e.clientY);
+    paint(under && under.closest(".day[data-d]"));
+  });
+  function endPaint() {
+    if (!painting) return; painting = false;
+    if (touchedDoc) { var id = touchedDoc; touchedDoc = null; saveDoc(id); paintDayCard(); }
+  }
+  window.addEventListener("pointerup", endPaint);
+  window.addEventListener("pointercancel", endPaint);
+
+  var saveChain = Promise.resolve();
+  function setSaved(msg) { state.saveMsg = msg; var s = app.querySelector(".saved"); if (s) s.textContent = msg; }
+  function saveDoc(id) {
+    if (!db) return;
+    setSaved("กำลังบันทึก…");
+    var cid = id.split("__")[0];
+    saveChain = saveChain.then(function () {
+      var q = state.queue[id] || { days: {}, notes: {} };
+      return db.doc("queue/" + id).set({ charId: cid, days: q.days || {}, notes: q.notes || {} }).then(function () { delete dirty[id]; setSaved("บันทึกแล้ว"); });
+    }).catch(function () { setSaved("บันทึกไม่สำเร็จ ลองอีกครั้ง"); });
+    return saveChain;
+  }
+  function saveNote() {
+    var ta = document.getElementById("note-in"); if (!ta || !state.pick) return;
+    var id = docId(state.sel, state.y, state.m), cur = state.queue[id] || { days: {}, notes: {} }, k = state.pick;
+    var notes = Object.assign({}, cur.notes || {}), v = ta.value.trim();
+    if ((notes[k] || "") === v) return;
+    if (v) notes[k] = v; else delete notes[k];
+    state.queue[id] = { days: cur.days || {}, notes: notes }; dirty[id] = true;
+    refreshCells();
+    saveDoc(id);
+  }
+  app.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.id === "note-in") saveNote();
+    else if (t.id === "bg-in" && t.files[0]) uploadBg(t.files[0]);
+    else if (t.id === "mu-in" && t.files[0]) uploadMusic(t.files[0]);
+  });
+
+  /* ---------- characters ---------- */
+  app.addEventListener("submit", function (e) {
+    if (e.target.id !== "char-form") return;
+    e.preventDefault(); if (state.saving) return;
+    var f = state.form, name = document.getElementById("f-name").value.trim();
+    if (!name) return;
+    var fi = document.getElementById("f-img"), file = fi && fi.files[0];
+    var kEl = document.querySelector('input[name="f-kind"]:checked'), kind = kEl ? kEl.value : "char";
+    state.saving = true; f.name = name; f.err = ""; render();
+    (file ? shrink(file, 480, true).then(function (blob) { return assets.upload(blob, { type: "image/jpeg" }); }).then(function (r) { return r.id; }) : Promise.resolve(f.imageId))
+      .then(function (imageId) {
+        var data = { name: name, imageId: imageId || null, kind: kind };
+        if (f.id) { data.order = (charById(f.id) || {}).order || 0; return db.doc("chars/" + f.id).set(data); }
+        data.order = Date.now();
+        return db.collection("chars").add(data);
+      })
+      .then(function () { state.saving = false; state.form = null; state.tab = kind; render(); })
+      .catch(function (err) { state.saving = false; f.err = "บันทึกไม่สำเร็จ" + (err && err.code ? " (" + err.code + ")" : "") + " ลองอีกครั้ง"; render(); });
+  });
+  function shrink(file, size, square) {
+    return createImageBitmap(file).then(function (bmp) {
+      var c = document.createElement("canvas"), sx = 0, sy = 0, sw = bmp.width, sh = bmp.height;
+      if (square) { var side = Math.min(bmp.width, bmp.height); sx = (bmp.width - side) / 2; sy = (bmp.height - side) / 2; sw = sh = side; c.width = c.height = size; }
+      else { var r = Math.min(1, size / Math.max(bmp.width, bmp.height)); c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r); }
+      c.getContext("2d").drawImage(bmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej({ code: "invalid_request" }); }, "image/jpeg", 0.85); });
+    });
+  }
+  function deleteChar() {
+    var f = state.form; if (!f || !f.id) return;
+    if (!f.confirm) { f.confirm = true; f.err = "กด “ลบรายการนี้” อีกครั้งเพื่อยืนยัน (ปฏิทินของรายการนี้จะหายไปด้วย)"; render(); return; }
+    var id = f.id, ops = [db.doc("chars/" + id).delete()];
+    Object.keys(state.queue).forEach(function (k) { if (k.indexOf(id + "__") === 0) ops.push(db.doc("queue/" + k).delete()); });
+    Promise.all(ops).then(function () { state.form = null; render(); }).catch(function () { f.err = "ลบไม่สำเร็จ ลองอีกครั้ง"; render(); });
+  }
+
+  /* ---------- background ---------- */
+  function applyBg() {
+    bgEl.style.backgroundImage = state.bgId ? "linear-gradient(rgba(10,6,12,.70), rgba(10,6,12,.82)), url(" + state.bgId + ")" : "";
+  }
+  function setMsgLine(t) { state.setMsg = t; var el = document.getElementById("set-msg"); if (el) el.textContent = t; }
+  function uploadBg(file) {
+    if (!assets) return;
+    state.busy = true; setMsgLine("กำลังอัปโหลดภาพพื้นหลัง…");
+    var old = state.bgId;
+    shrink(file, 1600, false).then(function (b) { return assets.upload(b, { type: "image/jpeg" }); })
+      .then(function (r) { return db.doc("settings/site").set({ bgId: r.id }); })
+      .then(function () { if (old && assets) assets.delete(old).catch(function () {}); state.busy = false; setMsgLine("เปลี่ยนภาพพื้นหลังแล้ว"); render(); })
+      .catch(function (err) { state.busy = false; setMsgLine("อัปโหลดไม่สำเร็จ" + (err && err.code ? " (" + err.code + ")" : "")); });
+  }
+  function removeBg() {
+    var old = state.bgId; state.busy = true;
+    db.doc("settings/site").set({ bgId: null }).then(function () { if (old && assets) assets.delete(old).catch(function () {}); state.busy = false; setMsgLine("ลบภาพพื้นหลังแล้ว"); render(); })
+      .catch(function () { state.busy = false; setMsgLine("ลบไม่สำเร็จ"); });
+  }
+
+  /* ---------- music ---------- */
+  var audio = new Audio(); audio.loop = true;
+  var loadedRev = null, objUrl = null, loading = false, playing = false, plMsg = "";
+  function bytesToB64(u8) { var s = "", i; for (i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+  function b64ToBytes(b) { var s = atob(b), u = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  function renderPlayer() {
+    document.body.classList.toggle("has-music", !!state.music);
+    if (!state.music) { playerEl.hidden = true; return; }
+    playerEl.hidden = false;
+    var err = /ไม่ได้/.test(plMsg);
+    playerEl.innerHTML = '<button id="pl-btn" class="disc' + (playing ? " on" : "") + (loading ? " loading" : "") + (err ? " err" : "") + '" aria-label="' + (err ? plMsg : playing ? "หยุดเพลง" : "เล่นเพลง") + '"><span class="vinyl"></span><span class="glyph" aria-hidden="true">' + (playing ? "❚❚" : "▶") + "</span></button>";
+  }
+  playerEl.addEventListener("click", function (e) { if (e.target.closest("#pl-btn")) togglePlay(); });
+  audio.addEventListener("play", function () { playing = true; plMsg = ""; renderPlayer(); });
+  audio.addEventListener("pause", function () { playing = false; renderPlayer(); });
+  function resetAudio() { audio.pause(); audio.removeAttribute("src"); if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; } loadedRev = null; playing = false; }
+  function loadMusic(meta) {
+    var parts = new Array(meta.chunks), i = 0;
+    function next() {
+      if (i >= meta.chunks) return Promise.resolve();
+      var batch = [];
+      for (var j = 0; j < 4 && i < meta.chunks; j++, i++) (function (idx) {
+        batch.push(db.doc("musicchunks/" + meta.rev + "_" + idx).get().then(function (s) { if (!s.exists) throw new Error("missing"); parts[idx] = b64ToBytes(s.data().d); }));
+      })(i);
+      return Promise.all(batch).then(next);
+    }
+    return next().then(function () { return URL.createObjectURL(new Blob(parts, { type: meta.type || "audio/mpeg" })); });
+  }
+  function togglePlay() {
+    var meta = state.music; if (!meta || loading) return;
+    if (playing) { audio.pause(); return; }
+    if (loadedRev === meta.rev) { audio.play().catch(function () {}); return; }
+    loading = true; plMsg = "กำลังโหลดเพลง…"; renderPlayer();
+    loadMusic(meta).then(function (url) {
+      if (objUrl) URL.revokeObjectURL(objUrl);
+      objUrl = url; audio.src = url; loadedRev = meta.rev; loading = false;
+      return audio.play();
+    }).catch(function () { loading = false; plMsg = "เล่นเพลงไม่ได้ ลองอีกครั้ง"; renderPlayer(); });
+  }
+  function deleteChunks(meta) {
+    if (!meta) return Promise.resolve();
+    var i = 0;
+    function step() { if (i >= meta.chunks) return Promise.resolve(); return db.doc("musicchunks/" + meta.rev + "_" + (i++)).delete().then(step); }
+    return step().catch(function () {});
+  }
+  function uploadMusic(file) {
+    if (file.size > MAX_MUSIC) { setMsgLine("ไฟล์ใหญ่เกิน 6 MB ลองใช้ไฟล์ที่เล็กลง"); return; }
+    state.busy = true; var old = state.music, rev = Date.now().toString(36);
+    setMsgLine("กำลังอ่านไฟล์เพลง…");
+    file.arrayBuffer().then(function (buf) {
+      var u8 = new Uint8Array(buf), n = Math.ceil(u8.length / CHUNK), i = 0;
+      function step() {
+        if (i >= n) return Promise.resolve();
+        setMsgLine("กำลังอัปโหลดเพลง " + Math.round(i / n * 100) + "%");
+        var idx = i++, data = bytesToB64(u8.subarray(idx * CHUNK, (idx + 1) * CHUNK));
+        return db.doc("musicchunks/" + rev + "_" + idx).set({ d: data }).then(step);
+      }
+      return step().then(function () {
+        return db.doc("music/current").set({ name: file.name.replace(/\.[^.]+$/, ""), type: file.type || "audio/mpeg", chunks: n, rev: rev, size: u8.length });
+      });
+    }).then(function () { return deleteChunks(old); })
+      .then(function () { state.busy = false; setMsgLine("ใส่เพลงแล้ว กดปุ่ม ▶ มุมขวาล่างเพื่อลองฟัง"); render(); })
+      .catch(function (err) { state.busy = false; setMsgLine("อัปโหลดเพลงไม่สำเร็จ" + (err && err.code === "quota_exceeded" ? " (พื้นที่เก็บข้อมูลเต็ม)" : err && err.code ? " (" + err.code + ")" : "")); });
+  }
+  function removeMusic() {
+    var old = state.music; state.busy = true;
+    db.doc("music/current").delete().then(function () { return deleteChunks(old); })
+      .then(function () { state.busy = false; setMsgLine("ลบเพลงแล้ว"); render(); })
+      .catch(function () { state.busy = false; setMsgLine("ลบไม่สำเร็จ"); });
+  }
+
+  /* ---------- notice, rules, contact ---------- */
+  var noticeEl = document.getElementById("notice"), dockEl = document.getElementById("dock"), modalEl = document.getElementById("modal");
+  var MODALS = { contact: "คอนแทคร้าน" };
+  var PRESETS = ["Facebook", "LINE", "Instagram", "TikTok", "เบอร์โทร", "อื่น ๆ"];
+  function syncChrome(det) { dockEl.hidden = !!det; document.body.classList.toggle("home", !det); }
+  function renderNotice() {
+    var t = (state.notice || "").trim(); noticeEl.hidden = !t;
+    noticeEl.innerHTML = t ? '<span class="nt">หมายเหตุ</span><span>' + esc(t) + "</span>" : "";
+  }
+  function saveNotice() {
+    var ta = document.getElementById("notice-in"); if (!ta || !db) return;
+    setMsgLine("กำลังบันทึกหมายเหตุ…");
+    db.doc("settings/notice").set({ text: ta.value.trim() }).then(function () { setMsgLine("บันทึกหมายเหตุแล้ว"); }).catch(function () { setMsgLine("บันทึกหมายเหตุไม่สำเร็จ"); });
+  }
+  function linkHref(v) {
+    v = (v || "").trim();
+    if (/^https?:\/\//i.test(v)) return v;
+    if (!/\s/.test(v) && /^(www\.|[a-z0-9-]+(\.[a-z0-9-]+)+(\/|$))/i.test(v)) return "https://" + v;
+    return null;
+  }
+  function lockScroll(on) { try { document.body.style.overflow = on ? "hidden" : ""; } catch (e) {} }
+  function contactBody() {
+    var c = state.contact, d = state.mEdit, h = "";
+    if (d) {
+      h += d.links.map(function (l, i) {
+        return '<div class="crow"><input type="text" id="c-l' + i + '" value="' + esc(l.label) + '" maxlength="40" placeholder="ชื่อช่องทาง เช่น Facebook" aria-label="ชื่อช่องทาง"><input type="text" id="c-v' + i + '" value="' + esc(l.value) + '" maxlength="300" placeholder="ลิงก์ หรือ ID เช่น @yuzang" aria-label="ลิงก์หรือ ID"><button class="btn danger" data-m-act="rm-link" data-i="' + i + '">ลบ</button></div>';
+      }).join("");
+      h += '<div class="row"><span class="note">เพิ่ม:</span>' + PRESETS.map(function (p) { return '<button class="btn" data-m-act="add-link" data-p="' + (p === "อื่น ๆ" ? "" : esc(p)) + '">' + esc(p) + "</button>"; }).join("") + "</div>";
+      h += '<div class="row"><button class="btn primary" data-m-act="save">บันทึก</button><button class="btn" data-m-act="cancel">ยกเลิก</button></div>';
+    } else {
+      if (!c.links.length) h += '<p class="note">ร้านยังไม่ได้เพิ่มช่องทางติดต่อ</p>';
+      else h += '<ul class="cl">' + c.links.map(function (l) {
+        var href = linkHref(l.value);
+        return "<li><strong>" + esc(l.label) + "</strong>" + (href
+          ? '<a class="btn" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(l.value) + "</a>"
+          : '<span class="cv">' + esc(l.value) + '</span><button class="btn" data-m-act="copy" data-v="' + esc(l.value) + '">คัดลอก</button>') + "</li>";
+      }).join("") + "</ul>";
+      if (canEdit) h += '<div class="row"><button class="btn" data-m-act="edit">แก้ไข</button></div>';
+    }
+    return h;
+  }
+  function renderModal() {
+    if (!state.modal) { modalEl.hidden = true; modalEl.innerHTML = ""; lockScroll(false); return; }
+    modalEl.hidden = false; lockScroll(true);
+    modalEl.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="sheet-head"><h2 id="m-title">' + MODALS[state.modal] + '</h2><button class="btn" data-m-act="close">ปิด</button></div>' +
+      contactBody() + (state.mMsg ? '<p class="note" role="status">' + esc(state.mMsg) + "</p>" : "") + "</div>";
+  }
+  function openModal(k) { state.modal = k; state.mEdit = null; state.mMsg = ""; renderModal(); var b = modalEl.querySelector('[data-m-act="close"]'); if (b) b.focus(); }
+  function closeModal() { state.modal = null; state.mEdit = null; state.mMsg = ""; renderModal(); }
+  function syncDraft() {
+    var d = state.mEdit; if (!d) return;
+    d.links.forEach(function (l, i) { var a = document.getElementById("c-l" + i), b = document.getElementById("c-v" + i); if (a) l.label = a.value; if (b) l.value = b.value; });
+  }
+  function startEdit() { state.mMsg = ""; state.mEdit = { links: state.contact.links.map(function (l) { return { label: l.label, value: l.value }; }) }; renderModal(); }
+  function saveModal() {
+    syncDraft(); var d = state.mEdit; if (!d || !db) return;
+    state.mMsg = "กำลังบันทึก…"; renderModal();
+    var links = d.links.filter(function (l) { return (l.value || "").trim(); }).map(function (l) { return { label: ((l.label || "").trim() || "ลิงก์").slice(0, 40), value: l.value.trim().slice(0, 300) }; });
+    db.doc("settings/contact").set({ links: links })
+      .then(function () { state.mEdit = null; state.mMsg = "บันทึกแล้ว"; renderModal(); })
+      .catch(function () { state.mMsg = "บันทึกไม่สำเร็จ ลองอีกครั้ง"; renderModal(); });
+  }
+  function copyText(v) {
+    var ok = function () { state.mMsg = "คัดลอกแล้ว"; renderModal(); }, fail = function () { state.mMsg = "คัดลอกไม่ได้ ลองกดค้างที่ข้อความเพื่อคัดลอกเอง"; renderModal(); };
+    try { navigator.clipboard.writeText(v).then(ok, fail); } catch (e) { fail(); }
+  }
+  dockEl.addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (b) openModal(b.dataset.m); });
+  modalEl.addEventListener("click", function (e) {
+    if (e.target === modalEl) { if (!state.mEdit) closeModal(); return; }
+    var t = e.target.closest("[data-m-act]"); if (!t) return;
+    var a = t.dataset.mAct;
+    if (a === "close") closeModal();
+    else if (a === "edit") startEdit();
+    else if (a === "cancel") { state.mEdit = null; state.mMsg = ""; renderModal(); }
+    else if (a === "save") saveModal();
+    else if (a === "add-link") { syncDraft(); if (state.mEdit.links.length < 12) state.mEdit.links.push({ label: t.dataset.p || "", value: "" }); renderModal(); }
+    else if (a === "rm-link") { syncDraft(); state.mEdit.links.splice(+t.dataset.i, 1); renderModal(); }
+    else if (a === "copy") copyText(t.dataset.v);
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && state.modal && !state.mEdit) closeModal(); });
+
+  /* ---------- data ---------- */
+  function bootData() {
+    var timer = setTimeout(function () { if (!state.loaded) { state.timedOut = true; render(); } }, 10000);
+    db.collection("chars").onSnapshot(function (snap) {
+      state.chars = snap.docs.map(function (d) { var v = d.data() || {}; return { id: d.id, name: v.name || "", imageId: v.imageId || null, order: v.order || 0, kind: v.kind === "prop" ? "prop" : "char" }; })
+        .sort(function (a, b) { return a.order - b.order; });
+      state.loaded = true; clearTimeout(timer);
+      if (canRender()) render();
+    }, function () { state.timedOut = true; render(); });
+    db.collection("queue").onSnapshot(function (snap) {
+      var q = {};
+      snap.docs.forEach(function (d) {
+        var v = d.data() || {};
+        q[d.id] = (dirty[d.id] && state.queue[d.id]) ? state.queue[d.id] : { days: v.days || {}, notes: v.notes || {} };
+      });
+      state.queue = q;
+      if (canRender()) render();
+    }, function () {});
+    db.doc("settings/site").onSnapshot(function (s) {
+      var v = s.exists ? s.data() : null; state.bgId = (v && v.bgId) || null; applyBg();
+    }, function () {});
+    db.doc("settings/notice").onSnapshot(function (s) {
+      var v = s.exists ? s.data() : null; state.notice = (v && typeof v.text === "string") ? v.text : "";
+      renderNotice();
+      if (canRender() && !state.sel) render();
+    }, function () {});
+    db.doc("settings/contact").onSnapshot(function (s) {
+      var v = s.exists ? s.data() : null;
+      state.contact = { links: (v && Array.isArray(v.links)) ? v.links.filter(function (l) { return l && typeof l.value === "string"; }).map(function (l) { return { label: String(l.label || "ลิงก์"), value: l.value }; }) : [] };
+      if (state.modal === "contact" && !state.mEdit) renderModal();
+    }, function () {});
+    db.doc("music/current").onSnapshot(function (s) {
+      var v = s.exists ? s.data() : null;
+      var next = v && v.rev ? { name: v.name || "เพลงประกอบ", type: v.type, chunks: v.chunks, rev: v.rev } : null;
+      if (!next || (state.music && state.music.rev !== next.rev)) resetAudio();
+      state.music = next; plMsg = ""; renderPlayer();
+      if (editing() && !state.sel && canRender()) render();
+    }, function () {});
+  }
+  function readHash() { var h = ""; try { h = location.hash.replace("#", ""); } catch (e) {} state.sel = h || null; state.pick = defaultPick(); }
+  window.addEventListener("hashchange", function () { readHash(); render(); });
+  readHash();
+  render();
+
+  try {
+    firebase.initializeApp(window.YUZANG_FIREBASE_CONFIG);
+    db = firebase.firestore(); var auth=firebase.auth(), storage=firebase.storage();
+    assets={upload:function(blob,meta){var path="uploads/"+Date.now()+"_"+Math.random().toString(36).slice(2)+".jpg";return storage.ref(path).put(blob,meta).then(function(s){return s.ref.getDownloadURL().then(function(url){return {id:url,path:path};});});},delete:function(){return Promise.resolve();}};
+    window.yuzangAdminLogin=function(){var email=prompt("Admin email");if(!email)return;var pass=prompt("Admin password");if(!pass)return;auth.signInWithEmailAndPassword(email,pass).catch(function(e){alert("Login failed: "+e.message);});};
+    window.yuzangAdminLogout=function(){auth.signOut();};
+    var bar=document.createElement("div");bar.style.cssText="position:fixed;right:12px;bottom:12px;z-index:99;display:flex;gap:8px";
+    var login=document.createElement("button");login.className="btn";login.textContent="Admin Login";login.onclick=window.yuzangAdminLogin;
+    var logout=document.createElement("button");logout.className="btn";logout.textContent="Logout";logout.onclick=window.yuzangAdminLogout;bar.append(login,logout);document.body.appendChild(bar);
+    auth.onAuthStateChanged(function(u){canEdit=!!u&&(window.YUZANG_ADMIN_UIDS||[]).indexOf(u.uid)>=0;login.style.display=u?"none":"inline-block";logout.style.display=u?"inline-block":"none";if(!state.loaded)bootData();render();});
+  }catch(e){state.loaded=true;state.timedOut=true;render();console.error(e);}
+})();
+</script>
+<script>
+(function () {
+  var cv = document.getElementById("stars"); if (!cv) return;
+  var cx = cv.getContext("2d"); if (!cx) return;
+  var reduce = false; try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var W = 0, H = 0, stars = [], shoot = null, nextShoot = 3000;
+  function size() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.min(240, Math.round(W * H / 6000)); stars = [];
+    for (var i = 0; i < n; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + 0.35, p: Math.random() * 6.28, sp: 0.5 + Math.random() * 1.8, vy: 0.01 + Math.random() * 0.05, pink: Math.random() < 0.32 });
+  }
+  function nebula(t) {
+    var g, a = t / 40000;
+    g = cx.createRadialGradient(W * (0.25 + 0.06 * Math.sin(a)), H * 0.2, 0, W * 0.25, H * 0.2, Math.max(W, H) * 0.55);
+    g.addColorStop(0, "rgba(255,79,163,0.16)"); g.addColorStop(1, "rgba(255,79,163,0)"); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    g = cx.createRadialGradient(W * (0.8 + 0.05 * Math.cos(a * 1.3)), H * 0.75, 0, W * 0.8, H * 0.75, Math.max(W, H) * 0.5);
+    g.addColorStop(0, "rgba(160,60,255,0.11)"); g.addColorStop(1, "rgba(160,60,255,0)"); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    g = cx.createRadialGradient(W * (0.55 + 0.05 * Math.sin(a * 0.8)), H * 0.5, 0, W * 0.55, H * 0.5, Math.max(W, H) * 0.4);
+    g.addColorStop(0, "rgba(80,170,255,0.07)"); g.addColorStop(1, "rgba(80,170,255,0)"); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  }
+  function draw(t) {
+    cx.clearRect(0, 0, W, H); nebula(t);
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i], a = reduce ? 0.6 : 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t / 1000 * s.sp + s.p));
+      cx.fillStyle = "rgba(" + (s.pink ? "255,160,210" : "255,248,252") + "," + a.toFixed(3) + ")";
+      cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.2832); cx.fill();
+      if (s.r > 1.2 && a > 0.82) {
+        cx.strokeStyle = "rgba(255,200,230," + ((a - 0.8) * 2).toFixed(3) + ")"; cx.lineWidth = 0.6;
+        cx.beginPath(); cx.moveTo(s.x - 5, s.y); cx.lineTo(s.x + 5, s.y); cx.moveTo(s.x, s.y - 5); cx.lineTo(s.x, s.y + 5); cx.stroke();
+      }
+      if (!reduce) { s.y += s.vy; if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; } }
+    }
+    if (!reduce) {
+      if (!shoot && t > nextShoot) { shoot = { x: Math.random() * W * 0.8, y: Math.random() * H * 0.4, life: 0 }; nextShoot = t + 6000 + Math.random() * 7000; }
+      if (shoot) {
+        shoot.life += 1; var k = shoot.life / 40, x = shoot.x + k * 260, y = shoot.y + k * 130;
+        var g = cx.createLinearGradient(x, y, x - 70, y - 35); g.addColorStop(0, "rgba(255,220,240," + (1 - k).toFixed(2) + ")"); g.addColorStop(1, "rgba(255,79,163,0)");
+        cx.strokeStyle = g; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - 70, y - 35); cx.stroke();
+        if (shoot.life >= 40) shoot = null;
+      }
+    }
+  }
+  function loop(t) { draw(t); requestAnimationFrame(loop); }
+  size(); draw(1000);
+  if (!reduce) requestAnimationFrame(loop);
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { size(); draw(1000); }, 150); });
+})();
+</script>
+
+</body></html<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="./firebase-config.js"></script>
+>

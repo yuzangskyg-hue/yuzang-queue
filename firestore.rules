@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore { match /databases/{database}/documents {
+ function admin(){return request.auth!=null&&request.auth.uid in ["REPLACE_WITH_ADMIN_UID"];}
+ match /chars/{doc}{allow read:if true;allow write:if admin();}
+ match /queue/{doc}{allow read:if true;allow write:if admin();}
+ match /settings/{doc}{allow read:if true;allow write:if admin();}
+ match /music/{doc}{allow read:if true;allow write:if admin();}
+ match /musicchunks/{doc}{allow read:if true;allow write:if admin();}
+}}
